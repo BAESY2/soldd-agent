@@ -284,19 +284,18 @@
         if (j.error) throw new Error(j.error.message);
         return j.result;
       };
-      const [acct, largestRes] = await Promise.all([
+      const [acct, rugRes] = await Promise.all([
         rpc("getAccountInfo", [mint, { encoding: "jsonParsed" }]),
-        rpc("getTokenLargestAccounts", [mint]).catch(() => ({ value: [] }))
+        fetch(`https://api.rugcheck.xyz/v1/tokens/${mint}/report`).then(r => r.ok ? r.json() : null).catch(() => null)
       ]);
       const val = acct && acct.value;
       if (!val) return { exists: false, mint, solscanUrl: `https://solscan.io/token/${mint}` };
       const parsed = val.data?.parsed?.info || {};
       const decimals = Number(parsed.decimals || 0);
       const uiSupply = Number(parsed.supply || 0) / Math.pow(10, decimals);
-      const largest = (largestRes?.value || []).map(x => ({
-        address: x.address,
-        pct: uiSupply > 0 ? (Number(x.uiAmount || 0) / uiSupply) * 100 : 0
-      }));
+      const largest = Array.isArray(rugRes?.topHolders)
+        ? rugRes.topHolders.map(h => ({ address: h.address, pct: Number(h.pct || 0) }))
+        : [];
       return {
         exists: true,
         mint,
@@ -305,9 +304,10 @@
         freezeAuthority: parsed.freezeAuthority || null,
         decimals,
         uiSupply,
-        top1Pct: Number((largest[0]?.pct || 0).toFixed(2)),
-        top5Pct: Number(largest.slice(0, 5).reduce((s, a) => s + a.pct, 0).toFixed(2)),
-        top20Pct: Number(largest.slice(0, 20).reduce((s, a) => s + a.pct, 0).toFixed(2)),
+        totalHolders: rugRes?.totalHolders ?? null,
+        top1Pct: largest.length ? Number((largest[0]?.pct || 0).toFixed(2)) : null,
+        top5Pct: largest.length ? Number(largest.slice(0, 5).reduce((s, a) => s + a.pct, 0).toFixed(2)) : null,
+        top20Pct: largest.length ? Number(largest.slice(0, 20).reduce((s, a) => s + a.pct, 0).toFixed(2)) : null,
         solscanUrl: `https://solscan.io/token/${mint}`
       };
     }

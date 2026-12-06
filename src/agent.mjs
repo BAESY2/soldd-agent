@@ -99,9 +99,12 @@ export async function fetchSolanaOnchainAudit(mint) {
     return j.result;
   };
 
-  const [acctRes, largestRes] = await Promise.all([
+  const [acctRes, largestRes, rugRes] = await Promise.all([
     rpcCall("getAccountInfo", [mint, { encoding: "jsonParsed" }]),
-    rpcCall("getTokenLargestAccounts", [mint]).catch(() => ({ value: [] }))
+    rpcCall("getTokenLargestAccounts", [mint]).catch(() => ({ value: [] })),
+    fetch(`https://api.rugcheck.xyz/v1/tokens/${mint}/report`)
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
   ]);
 
   const val = acctRes?.value;
@@ -115,11 +118,21 @@ export async function fetchSolanaOnchainAudit(mint) {
   const decimals = Number(parsed.decimals || 0);
   const uiSupply = supplyRaw / Math.pow(10, decimals);
 
-  const largest = (largestRes?.value || []).map((x) => ({
+  let largest = (largestRes?.value || []).map((x) => ({
     address: x.address,
     uiAmount: Number(x.uiAmount || 0),
     pct: uiSupply > 0 ? (Number(x.uiAmount || 0) / uiSupply) * 100 : 0
   }));
+  let holderSource = "Solana Mainnet RPC";
+  if (largest.length === 0 && Array.isArray(rugRes?.topHolders) && rugRes.topHolders.length > 0) {
+    largest = rugRes.topHolders.map((h) => ({
+      address: h.address,
+      uiAmount: Number(h.uiAmount || 0),
+      pct: Number(h.pct || 0),
+      insider: Boolean(h.insider)
+    }));
+    holderSource = "RugCheck Solana Indexer";
+  }
 
   const top5Pct = largest.slice(0, 5).reduce((s, a) => s + a.pct, 0);
   const top20Pct = largest.slice(0, 20).reduce((s, a) => s + a.pct, 0);
@@ -134,6 +147,8 @@ export async function fetchSolanaOnchainAudit(mint) {
     freezeAuthority: parsed.freezeAuthority || null,
     decimals,
     uiSupply,
+    holderSource,
+    totalHolders: rugRes?.totalHolders ?? null,
     top1Pct: Number(top1Pct.toFixed(2)),
     top5Pct: Number(top5Pct.toFixed(2)),
     top20Pct: Number(top20Pct.toFixed(2)),
