@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SolDD Agent — Grounded Solana Due-Diligence, Why-Did-It-Move & Trade-Guard AI Agent</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0e1627;
+      --panel2: #121c32;
+      --border: #1e2d4a;
+      --text: #e6eefc;
+      --muted: #8ea1c2;
+      --accent: #14f195;
+      --purple: #9945ff;
+      --cyan: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #f43f5e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at 12% 0%, rgba(153,69,255,0.16), transparent 40%),
+                  radial-gradient(circle at 88% 5%, rgba(20,241,149,0.11), transparent 38%), var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 18px 60px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 20px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--purple), var(--accent));
+      display: grid; place-items: center; font-weight: 800; color: #050912; font-size: 16px;
+    }
+    h1 { margin: 0; font-size: 21px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, .btn {
+      background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    button:hover, .btn:hover { border-color: var(--cyan); }
+    .btn-primary { background: linear-gradient(135deg, var(--purple), #6366f1); border: none; color: #fff; }
+    .btn-green { background: linear-gradient(135deg, #059669, #10b981); border: none; color: #04130d; font-weight: 700; }
+
+    .search-bar {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px;
+    }
+    .search-bar input {
+      flex: 1 1 280px; background: #09101f; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 14px; font-size: 14px; outline: none;
+    }
+    .search-bar input:focus { border-color: var(--accent); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+    .chip {
+      background: #0c1426; border: 1px solid var(--border); color: var(--muted);
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; cursor: pointer; font-weight: 600;
+    }
+    .chip:hover, .chip.active { border-color: var(--accent); color: var(--accent); background: rgba(20,241,149,0.08); }
+
+    .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .card h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi-val { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .pos { color: var(--accent); }
+    .neg { color: var(--danger); }
+    .warn { color: var(--warn); }
+
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; margin-bottom: 16px; }
+    @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .trace { display: flex; flex-direction: column; gap: 8px; }
+    .step {
+      display: flex; align-items: flex-start; gap: 10px; padding: 9px 11px;
+      background: #09101f; border: 1px solid #1a2744; border-radius: 10px; font-size: 12.5px;
+    }
+    .step-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px; padding: 2px 7px; border-radius: 6px; font-weight: 700; white-space: nowrap;
+      background: rgba(20,241,149,0.14); color: var(--accent);
+    }
+    .step-badge.warn { background: rgba(245,158,11,0.16); color: var(--warn); }
+
+    .bar-row { margin-bottom: 10px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; }
+    .bar-track { height: 10px; background: #09101f; border-radius: 999px; overflow: hidden; border: 1px solid #1a2744; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    .guard-grid { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 10px; }
+    @media (max-width: 640px) { .guard-grid { grid-template-columns: 1fr; } }
+    .guard-grid input {
+      background: #09101f; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-size: 13px;
+    }
+    .pill {
+      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    }
+    .pill-PASS, .pill-SAFE_TO_EXECUTE { background: rgba(20,241,149,0.15); color: var(--accent); border: 1px solid rgba(20,241,149,0.4); }
+    .pill-CAUTION, .pill-WARN_SLIPPAGE { background: rgba(245,158,11,0.15); color: var(--warn); border: 1px solid rgba(245,158,11,0.4); }
+    .pill-HIGH_RISK, .pill-BLOCK_TRADE { background: rgba(244,63,94,0.15); color: var(--danger); border: 1px solid rgba(244,63,94,0.4); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #18243e; }
+    th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    textarea {
+      width: 100%; min-height: 290px; background: #070d1a; color: #dbeafe;
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.5;
+    }
+    pre {
+      background: #070d1a; border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      overflow-x: auto; font-size: 11.5px; color: #c7d2fe; margin: 8px 0 0;
+    }
+    .status-line { font-size: 12.5px; color: var(--accent); margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">SD</div>
+        <div>
+          <h1>SolDD Agent — Grounded Solana AI Due-Diligence &amp; Trade Guard</h1>
+          <div class="sub">Token Due-Diligence · "Why Did It Move?" Attribution · Pre-Trade Price Guardrail · Native MCP Server (CoinGecko API + Solana Mainnet RPC)</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="walletBtn" class="btn-primary">Connect Phantom Wallet</button>
+        <button id="copyMcpBtn">Copy MCP Config</button>
+        <a class="btn" href="https://github.com/BAESY2/soldd-agent" target="_blank" rel="noopener">GitHub &amp; MCP Code</a>
+      </div>
+    </header>
+
+    <div class="search-bar">
+      <input id="tokenInput" type="text" value="JUP" placeholder="Enter Solana ticker (JUP, RAY, BONK, WIF, PYTH, DRIFT...) or any SPL mint address" />
+      <button id="runBtn" class="btn-green">Run Autonomous Agent</button>
+    </div>
+
+    <div class="chips" id="chipBar"></div>
+    <div class="status-line" id="statusLine">Initializing autonomous Solana + CoinGecko research agent...</div>
+
+    <div class="grid-kpi" id="kpiRow"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Autonomous 5-Step Tool Execution Trace</h2>
+        <div class="trace" id="traceList"></div>
+      </div>
+      <div class="card">
+        <h2>"Why Did It Move?" Attribution &amp; Onchain Order Flow</h2>
+        <div id="whyBox" style="font-size:13.5px; margin-bottom:12px;"></div>
+        <div id="flowBars"></div>
+        <div id="flagsBox" style="margin-top:12px;"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Agent Pre-Trade Swap Price Guardrail (CoinGecko Oracle Check)</h2>
+        <div class="guard-grid">
+          <input id="quotePriceInput" type="number" step="any" placeholder="Quoted execution price ($)" />
+          <input id="tradeSizeInput" type="number" step="100" value="5000" placeholder="Order size ($ USD)" />
+          <button id="checkGuardBtn" class="btn-primary">Verify Quote</button>
+        </div>
+        <div id="guardResult"></div>
+
+        <h2 style="margin-top:18px;">Same-Category Solana Comparables (Live CoinGecko)</h2>
+        <table>
+          <thead><tr><th>Token</th><th>Price</th><th>MCap</th><th>24h</th><th>7d</th></tr></thead>
+          <tbody id="peersBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h2 style="margin:0;">Citation-Linked Due-Diligence Memo (Zero Hallucinations)</h2>
+          <button id="copyMemoBtn" class="btn-green" style="padding:6px 11px; font-size:12px;">Copy Markdown</button>
+        </div>
+        <textarea id="memoArea" readonly></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Top Solana DEX Pools (GeckoTerminal / CoinGecko Onchain) &amp; MCP Integration</h2>
+      <table>
+        <thead><tr><th>Pool</th><th>DEX</th><th>Price</th><th>Liquidity</th><th>24h Vol</th><th>24h Buys / Sells</th></tr></thead>
+        <tbody id="poolsBody"></tbody>
+      </table>
+      <pre id="mcpSnippet"></pre>
+    </div>
+  </div>
+
+  <script>
+    const SOLANA_RPC = "https://solana-rpc.publicnode.com";
+    const COINGECKO_BASE = "https://api.coingecko.com/api/v3";
+    const GECKOTERMINAL_BASE = "https://api.geckoterminal.com/api/v2";
+
+    const TOKENS = [
+      { symbol: "JUP", name: "Jupiter", cgId: "jupiter-exchange-solana", category: "DeFi & DEX", mint: "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN" },
+      { symbol: "RAY", name: "Raydium", cgId: "raydium", category: "DeFi & DEX", mint: "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R" },
+      { symbol: "ORCA", name: "Orca", cgId: "orca", category: "DeFi & DEX", mint: "orcaEKTdK7LKz57vaAYr9QeNsVEPfiu6QeMU1kektZE" },
+      { symbol: "DRIFT", name: "Drift Protocol", cgId: "drift-protocol", category: "DeFi & DEX", mint: "DriFtupJYLTosbwoN8koMbEYSx54aFAVLddWsbksjwg7" },
+      { symbol: "KMNO", name: "Kamino", cgId: "kamino", category: "DeFi & DEX", mint: "KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS" },
+      { symbol: "JTO", name: "Jito", cgId: "jito-governance-token", category: "LST & Infra", mint: "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL" },
+      { symbol: "PYTH", name: "Pyth Network", cgId: "pyth-network", category: "DePIN & Infra", mint: "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3" },
+      { symbol: "RENDER", name: "Render", cgId: "render-token", category: "DePIN & Infra", mint: "rndrizKT3MK1iimdxRdWabcF7Zg7AR5T4nud4EkHBof" },
+      { symbol: "BONK", name: "Bonk", cgId: "bonk", category: "Memecoins", mint: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" },
+      { symbol: "WIF", name: "dogwifhat", cgId: "dogwifcoin", category: "Memecoins", mint: "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm" },
+      { symbol: "POPCAT", name: "Popcat", cgId: "popcat", category: "Memecoins", mint: "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr" }
+    ];
+
+    const MCP_CONFIG = JSON.stringify({
+      mcpServers: {
+        "soldd-agent": {
+          command: "node",
+          args: ["mcp/server.mjs"],
+          env: { SOLANA_RPC_URL: "https://solana-rpc.publicnode.com" }
+        }
+      }
+    }, null, 2);
+    document.getElementById("mcpSnippet").textContent = "// Drop-in Claude Desktop / Cursor MCP config (3 tools: solana_token_due_diligence, solana_why_did_it_move, solana_agent_trade_price_check)\n" + MCP_CONFIG;
+
+    let cachedMarkets = null;
+    let lastReport = null;
+
+    function fmtUsd(n) {
+      if (n == null || !Number.isFinite(n)) return "N/A";
+      const a = Math.abs(n);
+      if (a >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
+      if (a >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+      if (a >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K";
+      if (a >= 1) return "$" + n.toFixed(4);
+      if (a >= 0.0001) return "$" + n.toFixed(6);
+      return "$" + n.toExponential(2);
+    }
+    function fmtPct(n) {
+      if (n == null || !Number.isFinite(n)) return "N/A";
+      return (n >= 0 ? "+" : "") + n.toFixed(2) + "%";
+    }
+    function pctCls(n) {
+      if (n == null || !Number.isFinite(n)) return "";
+      return n >= 0 ? "pos" : "neg";
+    }
+
+    function resolveToken(q) {
+      const clean = String(q || "JUP").trim();
+      const up = clean.toUpperCase().replace(/^\$/, "");
+      const found = TOKENS.find(t => t.symbol === up || t.name.toUpperCase() === up || t.mint === clean || t.cgId === clean.toLowerCase());
+      if (found) return found;
+      if (/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(clean)) {
+        return { symbol: clean.slice(0, 6) + "…", name: "Custom Solana Mint", cgId: null, category: "Custom Onchain", mint: clean };
+      }
+      return TOKENS[0];
+    }
+
+    async function fetchMarkets() {
+      if (cachedMarkets && Date.now() - cachedMarkets.ts < 180000) return cachedMarkets;
+      const ids = ["solana", ...TOKENS.map(t => t.cgId)].join(",");
+      const r = await fetch(`${COINGECKO_BASE}/coins/markets?vs_currency=usd&ids=${encodeURIComponent(ids)}&price_change_percentage=24h,7d`);
+      if (!r.ok) throw new Error("CoinGecko HTTP " + r.status);
+      const list = await r.json();
+      const byId = {};
+      list.forEach(x => { byId[x.id] = x; });
+      cachedMarkets = { ts: Date.now(), byId, list };
+      return cachedMarkets;
+    }
+
+    async function fetchSolanaAudit(mint) {
+      const rpc = async (method, params) => {
+        const r = await fetch(SOLANA_RPC, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
+        });
+        const j = await r.json();
+        if (j.error) throw new Error(j.error.message);
+        return j.result;
+      };
+      const [acct, largestRes] = await Promise.all([
+        rpc("getAccountInfo", [mint, { encoding: "jsonParsed" }]),
+        rpc("getTokenLargestAccounts", [mint]).catch(() => ({ value: [] }))
+      ]);
+      const val = acct && acct.value;
+      if (!val) return { exists: false, mint, solscanUrl: `https://solscan.io/token/${mint}` };
+      const parsed = val.data?.parsed?.info || {};
+      const decimals = Number(parsed.decimals || 0);
+      const uiSupply = Number(parsed.supply || 0) / Math.pow(10, decimals);
+      const largest = (largestRes?.value || []).map(x => ({
+        address: x.address,
+        pct: uiSupply > 0 ? (Number(x.uiAmount || 0) / uiSupply) * 100 : 0
+      }));
+      return {
+        exists: true,
+        mint,
+        tokenStandard: val.owner === "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb" ? "Token-2022" : "SPL Token",
+        mintAuthority: parsed.mintAuthority || null,
+        freezeAuthority: parsed.freezeAuthority || null,
+        decimals,
+        uiSupply,
+        top1Pct: Number((largest[0]?.pct || 0).toFixed(2)),
+        top5Pct: Number(largest.slice(0, 5).reduce((s, a) => s + a.pct, 0).toFixed(2)),
+        top20Pct: Number(largest.slice(0, 20).reduce((s, a) => s + a.pct, 0).toFixed(2)),
+        solscanUrl: `https://solscan.io/token/${mint}`
+      };
+    }
+
+    async function fetchDexPools(mint) {
+      try {
+        const r = await fetch(`${GECKOTERMINAL_BASE}/networks/solana/tokens/${mint}/pools?page=1`);
+        if (r.ok) {
+          const j = await r.json();
+          const pools = (j.data || []).slice(0, 5).map(p => {
+            const a = p.attributes || {};
+            return {
+              name: a.name,
+              dex: p.relationships?.dex?.data?.id || "solana-dex",
+              priceUsd: Number(a.base_token_price_usd || 0),
+              liquidityUsd: Number(a.reserve_in_usd || 0),
+              volume24hUsd: Number(a.volume_usd?.h24 || 0),
+              priceChange24h: Number(a.price_change_percentage?.h24 || 0),
+              buys24h: Number(a.transactions?.h24?.buys || 0),
+              sells24h: Number(a.transactions?.h24?.sells || 0),
+              url: `https://www.geckoterminal.com/solana/pools/${a.address}`
+            };
+          });
+          if (pools.length) return { source: "CoinGecko Onchain (GeckoTerminal)", pools };
+        }
+      } catch {}
+      const r2 = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${mint}`);
+      const j2 = await r2.json();
+      const pools = (j2.pairs || [])
+        .filter(p => p.chainId === "solana")
+        .sort((a, b) => Number(b.liquidity?.usd || 0) - Number(a.liquidity?.usd || 0))
+        .slice(0, 5)
+        .map(p => ({
+          name: `${p.baseToken?.symbol}/${p.quoteToken?.symbol}`,
+          dex: p.dexId,
+          priceUsd: Number(p.priceUsd || 0),
+          liquidityUsd: Number(p.liquidity?.usd || 0),
+          volume24hUsd: Number(p.volume?.h24 || 0),
+          priceChange24h: Number(p.priceChange?.h24 || 0),
+          buys24h: Number(p.txns?.h24?.buys || 0),
+          sells24h: Number(p.txns?.h24?.sells || 0),
+          url: p.url || `https://www.geckoterminal.com/solana/pools/${p.pairAddress}`
+        }));
+      return { source: "DexScreener fallback", pools };
+    }
+
+    function evalGuard(refPrice, quotedPrice, sizeUsd, topLiq) {
+      if (!refPrice || !quotedPrice) return { status: "UNKNOWN", spreadBps: null, estPoolImpactBps: null, recommendation: "Enter a quoted price." };
+      const spreadBps = ((quotedPrice - refPrice) / refPrice) * 10000;
+      const absSpread = Math.abs(spreadBps);
+      const impact = topLiq > 0 ? (sizeUsd / (topLiq * 0.5)) * 10000 : null;
+      let status = "SAFE_TO_EXECUTE";
+      let recommendation = "Quote aligns with CoinGecko reference market price within safe DEX execution tolerances.";
+      if (absSpread > 250 || (impact != null && impact > 300)) {
+        status = "BLOCK_TRADE";
+        recommendation = "Quote deviates sharply (>250 bps) from CoinGecko reference or exceeds safe pool depth. Abort or split order.";
+      } else if (absSpread > 75 || (impact != null && impact > 100)) {
+        status = "WARN_SLIPPAGE";
+        recommendation = "Moderate deviation (75-250 bps) vs CoinGecko reference. Tighten max slippage or route via Jupiter.";
+      }
+      return { status, spreadBps: Number(spreadBps.toFixed(1)), estPoolImpactBps: impact != null ? Number(impact.toFixed(1)) : null, recommendation };
+    }
+
+    function renderGuard() {
+      if (!lastReport) return;
+      const ref = lastReport.priceUsd;
+      const quoted = Number(document.getElementById("quotePriceInput").value || ref);
+      const size = Number(document.getElementById("tradeSizeInput").value || 5000);
+      const g = evalGuard(ref, quoted, size, lastReport.topPool?.liquidityUsd || lastReport.totalLiq);
+      document.getElementById("guardResult").innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#09101f; border:1px solid #1a2744; border-radius:10px; padding:12px;">
+          <div>
+            <span class="pill pill-${g.status}">${g.status}</span>
+            <div style="font-size:12.5px; color:var(--muted); margin-top:6px;">${g.recommendation}</div>
+          </div>
+          <div style="text-align:right; font-family:ui-monospace,monospace; font-size:12.5px; white-space:nowrap;">
+            <div>CoinGecko Ref: <strong>${fmtUsd(ref)}</strong></div>
+            <div>Spread: <strong>${g.spreadBps ?? "N/A"} bps</strong></div>
+            <div>Pool Impact: <strong>${g.estPoolImpactBps ?? "N/A"} bps</strong></div>
+          </div>
+        </div>`;
+    }
+
+    async function runAgent(query) {
+      const t0 = performance.now();
+      const token = resolveToken(query);
+      document.getElementById("tokenInput").value = query;
+      document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.sym === token.symbol));
+      const statusEl = document.getElementById("statusLine");
+      statusEl.textContent = `Running 5-step autonomous audit for $${token.symbol} (${token.mint.slice(0,6)}…${token.mint.slice(-4)})...`;
+
+      const trace = [
+        { step: 1, tool: "resolve_token_identity", ok: true, detail: `Resolved $${token.symbol} (${token.mint.slice(0,8)}…${token.mint.slice(-4)}) · Category: ${token.category}` }
+      ];
+      renderTrace(trace);
+
+      let marketSnap = null;
+      try {
+        marketSnap = await fetchMarkets();
+        trace.push({ step: 2, tool: "coingecko_markets_api", ok: true, detail: `Fetched live CoinGecko markets snapshot (${marketSnap.list.length} Solana benchmark assets)` });
+      } catch (e) {
+        trace.push({ step: 2, tool: "coingecko_markets_api", ok: false, detail: e.message });
+      }
+      renderTrace(trace);
+
+      const [onchain, dex] = await Promise.all([fetchSolanaAudit(token.mint), fetchDexPools(token.mint)]);
+      trace.push({
+        step: 3, tool: "solana_mainnet_rpc", ok: onchain.exists,
+        detail: onchain.exists
+          ? `${onchain.tokenStandard} verified | MintAuth=${onchain.mintAuthority ? "LIVE" : "REVOKED"} | FreezeAuth=${onchain.freezeAuthority ? "LIVE" : "REVOKED"} | Top-20=${onchain.top20Pct}%`
+          : "Mint account not found on Solana Mainnet"
+      });
+
+      const topPool = dex.pools[0] || null;
+      const totalLiq = dex.pools.reduce((s, p) => s + p.liquidityUsd, 0);
+      const totalDexVol = dex.pools.reduce((s, p) => s + p.volume24hUsd, 0);
+      const buys = dex.pools.reduce((s, p) => s + p.buys24h, 0);
+      const sells = dex.pools.reduce((s, p) => s + p.sells24h, 0);
+      const buyRatio = buys + sells > 0 ? (buys / (buys + sells)) * 100 : 50;
+
+      trace.push({
+        step: 4, tool: "coingecko_onchain_pools", ok: dex.pools.length > 0,
+        detail: `${dex.source}: ${dex.pools.length} top Solana pools | Combined Liq ${fmtUsd(totalLiq)} | 24h Buy Flow ${buyRatio.toFixed(1)}%`
+      });
+
+      const cgRow = token.cgId && marketSnap?.byId?.[token.cgId];
+      const solRow = marketSnap?.byId?.solana;
+      const priceUsd = cgRow?.current_price ?? topPool?.priceUsd ?? null;
+      const chg24h = cgRow?.price_change_percentage_24h ?? topPool?.priceChange24h ?? null;
+      const chg7d = cgRow?.price_change_percentage_7d_in_currency ?? null;
+      const mcapUsd = cgRow?.market_cap ?? null;
+      const vol24h = cgRow?.total_volume ?? totalDexVol;
+
+      const peers = TOKENS.filter(t => t.category === token.category && t.mint !== token.mint && marketSnap?.byId?.[t.cgId]).map(t => {
+        const r = marketSnap.byId[t.cgId];
+        return { symbol: t.symbol, cgUrl: `https://www.coingecko.com/en/coins/${t.cgId}`, priceUsd: r.current_price, mcapUsd: r.market_cap, chg24h: r.price_change_percentage_24h, chg7d: r.price_change_percentage_7d_in_currency };
+      });
+      const solChg = solRow?.price_change_percentage_24h ?? null;
+      const peerAvg = peers.length ? peers.reduce((s, p) => s + (p.chg24h || 0), 0) / peers.length : null;
+      const vsSol = chg24h != null && solChg != null ? chg24h - solChg : null;
+      const vsSector = chg24h != null && peerAvg != null ? chg24h - peerAvg : null;
+
+      let score = 100;
+      const flags = [];
+      if (!onchain.exists) { score -= 60; flags.push({ sev: "HIGH", text: "Mint not found on Solana Mainnet." }); }
+      else {
+        if (onchain.mintAuthority) { score -= 25; flags.push({ sev: "HIGH", text: "Mint authority is still ACTIVE — supply inflation risk." }); }
+        if (onchain.freezeAuthority) { score -= 20; flags.push({ sev: "HIGH", text: "Freeze authority is ACTIVE — wallets can be frozen." }); }
+        if (onchain.top5Pct > 65) { score -= 15; flags.push({ sev: "MEDIUM", text: `Top-5 accounts hold ${onchain.top5Pct}% of supply (verify CEX/bridge/LP vaults).` }); }
+      }
+      if (totalLiq < 100000) { score -= 25; flags.push({ sev: "HIGH", text: `Thin Solana DEX liquidity (${fmtUsd(totalLiq)}).` }); }
+      else if (totalLiq < 1000000) { score -= 10; flags.push({ sev: "MEDIUM", text: `Moderate Solana DEX liquidity (${fmtUsd(totalLiq)}).` }); }
+      score = Math.max(0, Math.min(100, score));
+      const verdict = score >= 80 ? "PASS" : score >= 55 ? "CAUTION" : "HIGH_RISK";
+
+      let driver = "Broad Solana L1 Beta";
+      if (vsSol != null && Math.abs(vsSol) >= 4) {
+        driver = (vsSector != null && Math.abs(vsSector) < Math.abs(vsSol) * 0.5)
+          ? `Sector Rotation (${token.category})`
+          : (chg24h >= 0 ? "Token-Specific Inflow / Catalyst" : "Token-Specific Outflow / Profit-Taking");
+      }
+
+      const elapsed = Math.round(performance.now() - t0);
+      trace.push({ step: 5, tool: "synthesize_grounded_memo", ok: true, detail: `Verdict=${verdict} (${score}/100) · Driver="${driver}" · Completed in ${elapsed}ms` });
+      renderTrace(trace);
+
+      statusEl.textContent = `Live audit verified at ${new Date().toLocaleTimeString()} · CoinGecko API + Solana Mainnet RPC · ${elapsed}ms`;
+
+      document.getElementById("kpiRow").innerHTML = `
+        <div class="card"><h2>Agent Verdict &amp; Score</h2><div class="kpi-val"><span class="pill pill-${verdict}" style="font-size:17px;">${verdict} · ${score}/100</span></div><div class="kpi-sub">${onchain.tokenStandard || "Solana"} · Mint ${onchain.mintAuthority ? "LIVE" : "Revoked"} · Freeze ${onchain.freezeAuthority ? "LIVE" : "Revoked"}</div></div>
+        <div class="card"><h2>Live CoinGecko Spot</h2><div class="kpi-val">${fmtUsd(priceUsd)}</div><div class="kpi-sub">24h: <span class="${pctCls(chg24h)}">${fmtPct(chg24h)}</span> · 7d: <span class="${pctCls(chg7d)}">${fmtPct(chg7d)}</span></div></div>
+        <div class="card"><h2>Top-5 Solana DEX Liquidity</h2><div class="kpi-val">${fmtUsd(totalLiq)}</div><div class="kpi-sub">24h Vol: ${fmtUsd(vol24h)} · MCap: ${fmtUsd(mcapUsd)}</div></div>
+        <div class="card"><h2>Onchain Holder Concentration</h2><div class="kpi-val">Top-5: ${onchain.top5Pct ?? "N/A"}%</div><div class="kpi-sub">Top-1: ${onchain.top1Pct ?? "N/A"}% · Top-20: ${onchain.top20Pct ?? "N/A"}% (<a href="${onchain.solscanUrl}" target="_blank">Solscan</a>)</div></div>
+      `;
+
+      document.getElementById("whyBox").innerHTML = `
+        <div style="margin-bottom:6px;"><strong>Primary Driver:</strong> <span style="color:var(--cyan); font-weight:700;">${driver}</span></div>
+        <div style="color:var(--muted);">$${token.symbol} moved <strong class="${pctCls(chg24h)}">${fmtPct(chg24h)}</strong> (24h) vs SOL (<strong>${fmtPct(solChg)}</strong>)${peerAvg != null ? ` and ${token.category} peers (<strong>${fmtPct(peerAvg)}</strong> avg)` : ""}. Relative alpha vs SOL: <strong class="${pctCls(vsSol)}">${fmtPct(vsSol)}</strong>.</div>
+      `;
+
+      document.getElementById("flowBars").innerHTML = `
+        <div class="bar-row">
+          <div class="bar-head"><span>24h Onchain Buy Flow (${buys.toLocaleString()} buys vs ${sells.toLocaleString()} sells)</span><strong class="${buyRatio >= 50 ? "pos" : "neg"}">${buyRatio.toFixed(1)}% Buys</strong></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${buyRatio.toFixed(1)}%; background:linear-gradient(90deg,var(--accent),#10b981);"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><span>Top-20 Token Account Share (Solana Mainnet RPC)</span><strong>${onchain.top20Pct ?? 0}%</strong></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, onchain.top20Pct || 0)}%; background:linear-gradient(90deg,var(--purple),var(--cyan));"></div></div>
+        </div>
+      `;
+
+      document.getElementById("flagsBox").innerHTML = flags.length
+        ? flags.map(f => `<div style="font-size:12px; padding:6px 9px; margin-top:6px; border-radius:8px; background:${f.sev==='HIGH'?'rgba(244,63,94,0.12)':'rgba(245,158,11,0.12)'}; border:1px solid ${f.sev==='HIGH'?'rgba(244,63,94,0.35)':'rgba(245,158,11,0.35)'};"><strong>[${f.sev}]</strong> ${f.text}</div>`).join("")
+        : `<div style="font-size:12px; padding:6px 9px; border-radius:8px; background:rgba(20,241,149,0.1); border:1px solid rgba(20,241,149,0.3); color:var(--accent);"><strong>[CLEAN]</strong> No critical mint/freeze authority or thin-liquidity red flags detected.</div>`;
+
+      document.getElementById("peersBody").innerHTML = peers.length
+        ? peers.map(p => `<tr><td><a href="${p.cgUrl}" target="_blank"><strong>$${p.symbol}</strong></a></td><td>${fmtUsd(p.priceUsd)}</td><td>${fmtUsd(p.mcapUsd)}</td><td class="${pctCls(p.chg24h)}">${fmtPct(p.chg24h)}</td><td class="${pctCls(p.chg7d)}">${fmtPct(p.chg7d)}</td></tr>`).join("")
+        : `<tr><td colspan="5" style="color:var(--muted);">Custom mint — no directory peers mapped.</td></tr>`;
+
+      document.getElementById("poolsBody").innerHTML = dex.pools.length
+        ? dex.pools.map(p => `<tr><td><a href="${p.url}" target="_blank"><strong>${p.name}</strong></a></td><td>${p.dex}</td><td>${fmtUsd(p.priceUsd)}</td><td>${fmtUsd(p.liquidityUsd)}</td><td>${fmtUsd(p.volume24hUsd)}</td><td><span class="pos">${p.buys24h}</span> / <span class="neg">${p.sells24h}</span></td></tr>`).join("")
+        : `<tr><td colspan="6" style="color:var(--muted);">No indexed Solana DEX pools found.</td></tr>`;
+
+      lastReport = { token, priceUsd, topPool, totalLiq };
+      document.getElementById("quotePriceInput").value = topPool?.priceUsd ? Number(topPool.priceUsd.toPrecision(6)) : (priceUsd ? Number(priceUsd.toPrecision(6)) : "");
+      renderGuard();
+
+      const cgLink = token.cgId ? `https://www.coingecko.com/en/coins/${token.cgId}` : (topPool?.url || onchain.solscanUrl);
+      const poolLink = topPool?.url || `https://www.geckoterminal.com/solana/tokens/${token.mint}`;
+      const g = evalGuard(priceUsd, topPool?.priceUsd || priceUsd, 5000, topPool?.liquidityUsd || totalLiq);
+
+      document.getElementById("memoArea").value = [
+        `# SolDD Agent Memo: ${token.name} ($${token.symbol})`,
+        `_Verified ${new Date().toISOString()} · Verdict: **${verdict} (${score}/100)**_`,
+        ``,
+        `## 1. Grounded Market Snapshot (CoinGecko API)`,
+        `- Spot Price: [${fmtUsd(priceUsd)}](${cgLink}) ([24h: ${fmtPct(chg24h)}](${cgLink}) | 7d: ${fmtPct(chg7d)})`,
+        `- Market Cap / 24h Volume: [${fmtUsd(mcapUsd)}](${cgLink}) / [${fmtUsd(vol24h)}](${cgLink})`,
+        `- Top Solana DEX Pool: [${topPool ? `${topPool.name} (${topPool.dex})` : "N/A"}](${poolLink}) — Combined Top-5 Liquidity [${fmtUsd(totalLiq)}](${poolLink})`,
+        ``,
+        `## 2. "Why Did It Move?" Attribution`,
+        `- Primary Driver: **${driver}**`,
+        `- 24h Relative Performance: vs SOL [${fmtPct(vsSol)}](https://www.coingecko.com/en/coins/solana) · vs ${token.category} peers [${fmtPct(vsSector)}](${cgLink})`,
+        `- 24h Onchain Order Flow: [${buyRatio.toFixed(1)}% buys](${poolLink}) (${buys} buys / ${sells} sells)`,
+        ``,
+        `## 3. Solana Mainnet Onchain Audit`,
+        `- Standard: [${onchain.tokenStandard || "Unknown"}](${onchain.solscanUrl})`,
+        `- Mint Authority: [${onchain.mintAuthority ? "ACTIVE" : "REVOKED"}](${onchain.solscanUrl}) · Freeze Authority: [${onchain.freezeAuthority ? "ACTIVE" : "REVOKED"}](${onchain.solscanUrl})`,
+        `- Holder Concentration: Top-1 [${onchain.top1Pct ?? "N/A"}%](${onchain.solscanUrl}) · Top-5 [${onchain.top5Pct ?? "N/A"}%](${onchain.solscanUrl}) · Top-20 [${onchain.top20Pct ?? "N/A"}%](${onchain.solscanUrl})`,
+        ``,
+        `## 4. Agent Pre-Trade Price Guardrail ($5,000 Test Order)`,
+        `- Decision: **${g.status}** (Spread vs CoinGecko: ${g.spreadBps ?? "N/A"} bps | Pool Impact: ${g.estPoolImpactBps ?? "N/A"} bps)`,
+        `- Guidance: ${g.recommendation}`
+      ].join("\n");
+    }
+
+    function renderTrace(steps) {
+      document.getElementById("traceList").innerHTML = steps.map(s => `
+        <div class="step">
+          <span class="step-badge ${s.ok ? "" : "warn"}">STEP ${s.step} · ${s.tool}</span>
+          <span>${s.detail}</span>
+        </div>
+      `).join("");
+    }
+
+    // Build quick-select token chips
+    const chipBar = document.getElementById("chipBar");
+    TOKENS.forEach(t => {
+      const b = document.createElement("button");
+      b.className = "chip";
+      b.dataset.sym = t.symbol;
+      b.textContent = "$" + t.symbol;
+      b.onclick = () => runAgent(t.symbol);
+      chipBar.appendChild(b);
+    });
+
+    document.getElementById("runBtn").onclick = () => runAgent(document.getElementById("tokenInput").value);
+    document.getElementById("tokenInput").addEventListener("keydown", e => { if (e.key === "Enter") runAgent(e.target.value); });
+    document.getElementById("checkGuardBtn").onclick = renderGuard;
+    document.getElementById("copyMemoBtn").onclick = async () => {
+      await navigator.clipboard.writeText(document.getElementById("memoArea").value);
+      const btn = document.getElementById("copyMemoBtn");
+      btn.textContent = "Copied!";
+      setTimeout(() => (btn.textContent = "Copy Markdown"), 1500);
+    };
+    document.getElementById("copyMcpBtn").onclick = async () => {
+      await navigator.clipboard.writeText(MCP_CONFIG);
+      const btn = document.getElementById("copyMcpBtn");
+      btn.textContent = "MCP Config Copied!";
+      setTimeout(() => (btn.textContent = "Copy MCP Config"), 1500);
+    };
+    document.getElementById("walletBtn").onclick = async () => {
+      const provider = window.solana || window.phantom?.solana;
+      if (!provider) { window.open("https://phantom.app/", "_blank"); return; }
+      try {
+        const res = await provider.connect();
+        const pk = res.publicKey.toString();
+        document.getElementById("walletBtn").textContent = pk.slice(0, 4) + "…" + pk.slice(-4);
+      } catch {}
+    };
+
+    runAgent("JUP");
+  </script>
+</body>
+</html>

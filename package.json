@@ -1,0 +1,23 @@
+{
+  "name": "soldd-agent",
+  "version": "1.0.0",
+  "description": "Grounded Solana Token Due-Diligence, 'Why Did It Move?' Attribution & Pre-Trade Price-Check AI Agent + MCP Server powered by CoinGecko API & Solana Mainnet RPC.",
+  "type": "module",
+  "main": "src/agent.mjs",
+  "bin": {
+    "soldd-mcp": "./mcp/server.mjs"
+  },
+  "scripts": {
+    "start": "node mcp/server.mjs",
+    "test": "node --test test/agent.test.mjs"
+  },
+  "keywords": [
+    "solana",
+    "coingecko",
+    "ai-agent",
+    "mcp",
+    "due-diligence",
+    "defi"
+  ],
+  "license": "MIT"
+}
