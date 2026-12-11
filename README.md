@@ -37,3 +37,6 @@ npm start
   }
 }
 ```
+
+---
+**More from the author:** [ZEC Route — non-custodial Zcash swaps](https://zecroute.com) · [ZecPocket — non-custodial ZEC wallet](https://zecpocket.com)
